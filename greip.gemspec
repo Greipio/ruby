@@ -29,7 +29,7 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency "dotenv", "~> 3.1.0"
   spec.add_development_dependency "rubocop", "~> 1.21"
   spec.add_development_dependency "rubocop-performance", "~> 1.5"
-  spec.add_development_dependency "rubocop-rspec", "~> 1.37"
+  spec.add_development_dependency "rubocop-rspec", "~> 3.11"
 
   # Specify which files should be added to the gem when it is released.
   # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
