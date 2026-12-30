@@ -24,7 +24,7 @@ Gem::Specification.new do |spec|
   spec.metadata["changelog_uri"] = "https://changelog.greip.io/"
 
   spec.add_runtime_dependency "faraday", ">= 1", "< 3"
-  spec.add_runtime_dependency "json", "~> 2.0"
+  spec.add_runtime_dependency "json", ">= 2", "< 4"
 
   spec.add_development_dependency "dotenv", "~> 3.2.0"
   spec.add_development_dependency "rubocop", "~> 1.21"
