@@ -26,7 +26,7 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency "faraday", "~> 1.0"
   spec.add_runtime_dependency "json", "~> 2.0"
 
-  spec.add_development_dependency "dotenv", "~> 3.1.0"
+  spec.add_development_dependency "dotenv", "~> 3.2.0"
   spec.add_development_dependency "rubocop", "~> 1.21"
   spec.add_development_dependency "rubocop-performance", "~> 1.5"
   spec.add_development_dependency "rubocop-rspec", "~> 1.37"
