@@ -1,4 +1,4 @@
-# Publishes this gem to RubyGems.org when a v* version tag is pushed.
+# Publishes this gem to RubyGems.org when a GitHub release is published.
 #
 # ONE-TIME SETUP (rubygems.org -> gem -> Trusted publishers -> Create):
 #   Repository owner: Greipio
@@ -11,15 +11,14 @@
 # SECURITY: third-party actions are pinned to commit SHAs, Ruby is pinned to an exact
 # version, and GREIP_TOKEN is exposed only to the live-test step (the tests read TOKEN).
 #
-# RELEASE: bump lib/greip/version.rb via PR, merge, then create and push the matching
-# v<version> tag as a repository admin. The tag push triggers publishing.
+# RELEASE: bump lib/greip/version.rb via PR, merge, then publish a GitHub release
+# for the matching v<version> tag as a repository admin. The release triggers publishing.
 
 name: Publish
 
 on:
-  push:
-    tags:
-      - 'v*.*.*'
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -34,6 +33,7 @@ jobs:
       - name: Checkout release tag
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          ref: ${{ github.event.release.tag_name }}
           persist-credentials: false
 
       - name: Set up Ruby
@@ -44,7 +44,7 @@ jobs:
 
       - name: Verify tag matches gem version
         run: |
-          TAG="${GITHUB_REF_NAME}"
+          TAG="${{ github.event.release.tag_name }}"
           VERSION="${TAG#v}"
           GEM_VERSION="$(ruby -Ilib -e 'require "greip/version"; print Greip::VERSION')"
           echo "tag=$TAG version=$VERSION gem=$GEM_VERSION"
