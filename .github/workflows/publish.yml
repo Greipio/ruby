@@ -1,0 +1,62 @@
+# Publishes this gem to RubyGems.org when a v* version tag is pushed.
+#
+# ONE-TIME SETUP (rubygems.org -> gem -> Trusted publishers -> Create):
+#   Repository owner: Greipio
+#   Repository name: ruby
+#   Workflow filename: publish.yml
+#   Environment: release
+# Add repository secret GREIP_TOKEN (Greip API key) so live tests run before publishing.
+# Do not add a static RubyGems API token to repository secrets; RubyGems uses OIDC.
+#
+# SECURITY: third-party actions are pinned to commit SHAs, Ruby is pinned to an exact
+# version, and GREIP_TOKEN is exposed only to the live-test step (the tests read TOKEN).
+#
+# RELEASE: bump lib/greip/version.rb via PR, merge, then create and push the matching
+# v<version> tag as a repository admin. The tag push triggers publishing.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish to RubyGems
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: '3.4.13'
+          bundler-cache: true
+
+      - name: Verify tag matches gem version
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          GEM_VERSION="$(ruby -Ilib -e 'require "greip/version"; print Greip::VERSION')"
+          echo "tag=$TAG version=$VERSION gem=$GEM_VERSION"
+          if [ "$VERSION" != "$GEM_VERSION" ]; then
+            echo "::error::Release tag $TAG does not match greip.gemspec version $GEM_VERSION"
+            exit 1
+          fi
+
+      - name: Run tests
+        env:
+          TOKEN: ${{ secrets.GREIP_TOKEN }}
+        run: bundle exec rake test
+
+      - name: Publish to RubyGems
+        uses: rubygems/release-gem@2654a0fe0dc39725c07fe84d7fe863a084f2424e # v1.5.0
