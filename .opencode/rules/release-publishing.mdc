@@ -15,7 +15,7 @@ This repository publishes `greip` to RubyGems through `.github/workflows/publish
 
 ## Version files
 
-- - `lib/greip/version.rb` — `Greip::VERSION`
+- `lib/greip/version.rb` — `Greip::VERSION`
 - Tag format: `vX.Y.Z` (for example `v2.0.3`). The tag version must exactly match the manifest version, or the workflow fails before publishing.
 
 ## Release procedure
